@@ -1,5 +1,5 @@
 // Höj versionen vid varje ändring av appfilerna så att iPaden hämtar nya filer.
-const CACHE = 'hallskarm-v21';
+const CACHE = 'hallskarm-v22';
 
 const SHELL = [
   './',

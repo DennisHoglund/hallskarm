@@ -3,7 +3,8 @@
 window.HallSL = (function () {
   const $ = (id) => document.getElementById(id);
   const LAGE = { METRO: 'Tunnelbana', BUS: 'Buss', TRAIN: 'Pendeltåg', TRAM: 'Spårväg', SHIP: 'Båt', FERRY: 'Båt', TAXI: 'Anropsstyrd' };
-  const RADER = { 1: 7, 2: 4, 3: 3 };
+  const RADER = { 1: 5, 2: 3, 3: 2 };
+  const GANGTID = 3; // minuter till hållplatsen om inget annat är valt
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -96,12 +97,22 @@ window.HallSL = (function () {
     const m = storningar[storningsIndex];
     el.hidden = !m;
     if (!m) return;
+    $('sl-storning-linjer').textContent = linjeText(m);
     $('sl-storning-text').textContent = m.rubrik;
     $('sl-storning-text').title = m.rubrik;
     const n = new Date();
     const till = m.till && m.till > n && m.till - n < 24 * 3600 * 1000 ? 'till ca ' + String(m.till.getHours()).padStart(2, '0') + ':' + String(m.till.getMinutes()).padStart(2, '0') : '';
     $('sl-storning-till').textContent = till;
     $('sl-storning-antal').textContent = storningar.length > 1 ? (storningsIndex + 1) + '/' + storningar.length : '';
+  }
+
+  // "Linje 2 och 6:" – bara linjer som går från de valda hållplatserna
+  let egnaLinjer = new Set();
+  function linjeText(m) {
+    const l = Array.from(new Set(m.linjer.filter((x) => egnaLinjer.has(x.id)).map((x) => x.linje)));
+    if (!l.length) return 'Störning:';
+    if (l.length > 4) return 'Flera linjer:';
+    return 'Linje ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' och ' : '') + l[l.length - 1] + ':';
   }
 
   function stord(d) {
@@ -123,10 +134,43 @@ window.HallSL = (function () {
     return '';
   }
 
-  function underrad(d) {
-    const lage = LAGE[d.lage] || d.lage;
-    if (!d.lageplats) return lage;
-    return lage + (d.lage === 'METRO' || d.lage === 'TRAIN' ? ' · spår ' : ' · läge ') + d.lageplats;
+  // Trafikslaget står bara när det inte är buss, läget/spåret när SL anger det
+  function lageText(d) {
+    const delar = [];
+    if (d.lage !== 'BUS') delar.push(LAGE[d.lage] || d.lage);
+    if (d.lageplats) delar.push((d.lage === 'METRO' || d.lage === 'TRAIN' ? 'spår ' : 'läge ') + d.lageplats);
+    return delar.join(' · ');
+  }
+
+  function gangtid(hp) { return hp && hp.gangtid != null && isFinite(hp.gangtid) ? Number(hp.gangtid) : GANGTID; }
+
+  // En rad per linje och riktning. "nasta" är första turen man hinner till, "missad" den närmast
+  // före (för sent eller inställd) och "sedan" turen efter.
+  function gruppera(avgangar, gang, n) {
+    const grupper = new Map();
+    avgangar.filter((d) => d.tid - n > -60000).forEach((d) => {
+      const k = d.lage + '|' + d.linje + '|' + d.mal;
+      if (!grupper.has(k)) grupper.set(k, []);
+      grupper.get(k).push(d);
+    });
+    const hinner = (d) => !d.installd && Math.floor((d.tid - n) / 60000) >= gang;
+    return Array.from(grupper.values()).map((turer) => {
+      const i = turer.findIndex(hinner);
+      if (i < 0) return { nasta: turer[turer.length - 1], missad: null, sedan: null, hinner: false };
+      return { nasta: turer[i], missad: i > 0 ? turer[i - 1] : null, sedan: turer.slice(i + 1).find((d) => !d.installd) || null, hinner: true };
+    }).sort((a, b) => (b.hinner - a.hinner) || (a.nasta.tid - b.nasta.tid));
+  }
+
+  function radHtml(g, n) {
+    const d = g.nasta;
+    const m = minuter(d.tid, n);
+    const klass = d.lage === 'METRO' ? 'linje metro' + metroKlass(d.grupp) : 'linje';
+    const info = [lageText(d), g.sedan ? 'sedan ' + minuter(g.sedan.tid, n).text : ''].filter(Boolean).join(' · ');
+    const tid = d.installd ? 'Inställd' : /min$/.test(m.text) ? m.text.replace(' min', '') + '<span class="enhet"> min</span>' : m.text;
+    const missad = g.missad ? `<span class="missad${g.missad.installd ? ' installd' : ''}" aria-label="${g.missad.installd ? 'inställd' : 'hinner inte'}">${minuter(g.missad.tid, n).text.replace(' min', '')}</span>` : '';
+    return `<div class="avg${g.hinner ? '' : ' forsent'}" data-lage="${esc(d.lage)}"><div class="${klass}">${esc(d.linje)}</div>` +
+      `<div class="mal"><b>${esc(d.mal)}</b>${stord(d) ? '<i class="storning-prick" role="img" aria-label="Störning"></i>' : ''}<span>${esc(info)}</span></div>` +
+      missad + `<div class="min${d.installd ? ' installd' : m.nu ? ' nu' : ''}">${tid}</div></div>`;
   }
 
   function rita(resultat, nu) {
@@ -138,22 +182,18 @@ window.HallSL = (function () {
       $('sl-storning').hidden = true;
       return;
     }
+    egnaLinjer = new Set();
+    resultat.forEach((r) => (r.avgangar || []).forEach((d) => { if (d.linjeId != null) egnaLinjer.add(String(d.linjeId)); }));
     ritaStorning();
-    const max = RADER[resultat.length] || 3;
+    const max = RADER[resultat.length] || 2;
+    const valda = window.HallInst.hamta().hallplatser;
     lista.innerHTML = resultat.map((r) => {
+      const gang = gangtid(valda.find((h) => h.id === r.hp.id) || r.hp);
       let rader;
       if (r.avgangar === null) rader = '<div class="tom">Kunde inte hämta avgångar.</div>';
-      else {
-        const kommande = r.avgangar.filter((d) => d.tid - n > -60000).slice(0, max);
-        rader = kommande.length ? kommande.map((d) => {
-          const m = minuter(d.tid, n);
-          const klass = d.lage === 'METRO' ? 'linje metro' + metroKlass(d.grupp) : 'linje';
-          return `<div class="avg" data-lage="${esc(d.lage)}"><div class="${klass}">${esc(d.linje)}</div>` +
-            `<div class="mal"><b>${esc(d.mal)}${stord(d) ? '<span class="storning-tagg">Störning</span>' : ''}</b><span>${esc(underrad(d))}</span></div>` +
-            `<div class="min${d.installd ? ' inst' : m.nu ? ' nu' : ''}">${d.installd ? 'Inställd' : m.text}</div></div>`;
-        }).join('') : '<div class="tom">Inga avgångar den närmaste timmen.</div>';
-      }
-      return `<div class="hp" data-hp="${esc(r.hp.id)}"><div class="hp-huvud"><span class="hp-namn">Avgångar · ${esc(r.hp.namn)}</span></div>${rader}</div>`;
+      else rader = gruppera(r.avgangar, gang, n).slice(0, max).map((g) => radHtml(g, n)).join('') || '<div class="tom">Inga avgångar den närmaste timmen.</div>';
+      return `<div class="hp" data-hp="${esc(r.hp.id)}"><div class="hp-huvud"><b class="hp-namn">${esc(r.hp.namn)}</b>` +
+        `${gang ? `<span class="hp-gang">${gang} min att gå</span>` : ''}</div>${rader}</div>`;
     }).join('');
     anpassa(lista);
   }
@@ -171,5 +211,5 @@ window.HallSL = (function () {
     }
   }
 
-  return { hamta, rita, minuter, LAGE, hamtaStorningar, sattStorningar };
+  return { hamta, rita, minuter, gruppera, gangtid, LAGE, hamtaStorningar, sattStorningar };
 })();

@@ -1,5 +1,5 @@
 // Elpriset: spotpris från Elpriset just nu (Nord Pool, kvartspriser) för hemmets elområde.
-// En rad i dagsljuspanelen och en vy med dygnets staplar när man trycker på raden.
+// En ruta med staplar på startskärmen och en vy med dygnets staplar när man trycker på raden.
 window.HallElpris = (function () {
   const $ = (id) => document.getElementById(id);
   const MOMS = 1.25;
@@ -98,20 +98,47 @@ window.HallElpris = (function () {
   }
   const ore = (x) => String(Math.round(x));
 
-  // ---------- Raden i dagsljuspanelen ----------
+  // ---------- Rutan på startskärmen ----------
+  // Minst 13 timmar från den pågående, fler om billigaste perioden ligger längre fram.
+  // Saknas morgondagens priser fylls det på med timmar som passerat.
+  const STAPLAR = 13;
+  function urval(e, n) {
+    const alla = e.idag.concat(e.imorgon);
+    const nu = Math.max(0, alla.findIndex((t) => t.tid <= n && n - t.tid < TIMME));
+    let slut = nu + STAPLAR;
+    if (e.billigast) slut = Math.max(slut, alla.findIndex((t) => t.tid.getTime() === e.billigast.fran.getTime()) + 3);
+    slut = Math.min(slut, alla.length);
+    const start = Math.max(0, Math.min(nu, slut - STAPLAR));
+    return { rader: alla.slice(start, slut), nu: nu - start };
+  }
+  function staplar(e, n) {
+    const { rader, nu } = urval(e, n);
+    const max = Math.max(1, Math.max.apply(null, rader.map((t) => t.ore)));
+    const min = Math.min(0, Math.min.apply(null, rader.map((t) => t.ore)));
+    let s = '', tider = '';
+    rader.forEach((t, i) => {
+      const billig = e.billigast && t.tid >= e.billigast.fran && t.tid < e.billigast.till;
+      const klass = i === nu ? 'nu' : i < nu ? 'forbi' : billig ? 'billig' : '';
+      s += `<i class="${klass}" style="height:${Math.max(3, (t.ore - min) / (max - min) * 100).toFixed(1)}%"></i>`;
+      const text = i === nu ? 'Nu' : t.tid.getHours() % 6 === 0 && Math.abs(i - nu) > 2 ? hh(t.tid) : '';
+      if (text) tider += `<span style="left:${((i + 0.5) / rader.length * 100).toFixed(1)}%">${text}</span>`;
+    });
+    return `<span class="el-rader">${s}</span><span class="el-tider">${tider}</span>`;
+  }
+
   let senaste = null;
   function rita(e, nu) {
     senaste = e;
     const n = nu || new Date();
     const knapp = $('el-rad');
     knapp.hidden = !e;
-    $('dagsljus').classList.toggle('med-el', !!e);
     if (!e) return;
     $('el-nu').textContent = ore(e.nu);
     const niva = $('el-niva');
     niva.textContent = e.niva === 'dyrt' ? 'Dyrt' : e.niva === 'billigt' ? 'Billigt' : '';
     niva.className = 'el-niva ' + e.niva;
     $('el-tips').textContent = fonsterText(e.billigast, n);
+    $('el-staplar').innerHTML = staplar(e, n);
     knapp.setAttribute('aria-label', 'Elpriset ' + ore(e.nu) + ' öre per kilowattimme. Tryck för dygnets priser.');
     if (!$('elvy').hidden) ritaVy(n);
   }

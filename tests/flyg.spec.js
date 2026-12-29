@@ -7,7 +7,8 @@ test.describe('Flyg', () => {
     await expect(page.locator('.flyg-etikett')).toHaveText(/Rakt ovanför (om \d+ s|nu)/);
     await expect(page.locator('.flyg-anrop')).toHaveText('SAS1423');
     await expect(page.locator('.flyg-rutt')).toHaveText('Stockholm → Nice');
-    await expect(page.locator('.flyg-fakta')).toHaveText(/^A20N · 9\s800 m · 3,0 km$/);
+    await expect(page.locator('.flyg-fakta')).toHaveText(/^9\s800 m · 3,0 km$/);
+    await expect(page.locator('.flyg-rad')).toHaveText('SAS1423 Airbus A320neo');
     await expect(page.locator('#minikarta .plan-ikon')).toHaveCount(4);
     await expect(page.locator('#minikarta .plan-ikon.vald')).toHaveCount(1);
   });
@@ -167,7 +168,8 @@ test.describe('Flyg', () => {
     await installningar(page, STANDARD_INST);
     await page.goto('./');
     await expect(page.locator('#flyg-info')).toContainText('POLIS42');
-    await expect(page.locator('#flyg-info .flyg-fakta')).toContainText('EC35 · Helikopter');
+    await expect(page.locator('#flyg-info .flyg-fakta')).toContainText('Helikopter');
+    await expect(page.locator('#flyg-info .flyg-rad')).toContainText('Airbus H135');
     // Minikartan: helikoptern är vald, har ring och egen ikon
     await expect(page.locator('#minikarta .plan-ikon.vald svg.ikon-heli .ring')).toHaveCount(1);
     await expect(page.locator('#minikarta svg.ikon-tung')).toHaveCount(1);

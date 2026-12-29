@@ -16,6 +16,8 @@ window.HallInst = (function () {
   ];
 
   const STANDARD = { version: 1, plats: null, hallplatser: [], tema: 'auto', flygRadie: 25, flygProxy: '', avisering: 'blinka', aviseringKm: 2, tystNatt: true, elomrade: 'auto' };
+  const GANGTIDER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20];
+  const gangtid = (h) => window.HallSL.gangtid(h);
   const lyssnare = [];
   let inst = las();
 
@@ -144,6 +146,7 @@ window.HallInst = (function () {
           <div class="hp-rad"><b>${esc(h.namn)}</b>
             <button type="button" class="knapp sekundar liten-knapp" data-ta-bort="${i}" aria-label="Ta bort ${esc(h.namn)}">Ta bort</button></div>
           <div class="lagen">${LAGEN.map((l) => `<label><input type="checkbox" data-hp="${i}" value="${l.kod}"${h.lagen.includes(l.kod) ? ' checked' : ''}> ${l.namn}</label>`).join('')}</div>
+          <label class="gangtid">Tid att gå dit <select data-gang="${i}">${GANGTIDER.map((m) => `<option value="${m}"${m === gangtid(h) ? ' selected' : ''}>${m ? m + ' min' : 'Räkna inte med'}</option>`).join('')}</select></label>
         </li>`).join('');
     }
     $('hp-sok').disabled = inst.hallplatser.length >= MAX_HALLPLATSER;
@@ -245,6 +248,8 @@ window.HallInst = (function () {
       rita();
     });
     $('hallplatser').addEventListener('change', (e) => {
+      const g = e.target.closest('select[data-gang]');
+      if (g) { andra((s) => { s.hallplatser[Number(g.dataset.gang)].gangtid = Number(g.value); }); return; }
       const cb = e.target.closest('input[data-hp]');
       if (!cb) return;
       const i = Number(cb.dataset.hp);

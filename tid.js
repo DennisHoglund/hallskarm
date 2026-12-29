@@ -29,32 +29,55 @@ window.HallTid = (function () {
   }
 
   // ---------- Namnsdag och helgdag (Svenska Dagar-API:t) ----------
-  async function hamtaNamnsdag(nu) {
-    const n = nu || new Date();
-    const nyckel = datumNyckel(n);
-    let dag = null;
+  async function hamtaDag(d) {
+    const nyckel = datumNyckel(d);
+    let sparat = {};
     try {
       const c = JSON.parse(localStorage.getItem(DAGAR_NYCKEL) || 'null');
-      if (c && c.datum === nyckel) dag = c.dag;
+      if (c && c.dagar && typeof c.dagar === 'object') sparat = c.dagar;
     } catch (e) { /* ignorera */ }
-    if (!dag) {
-      try {
-        const url = window.HALL_CONFIG.api.dagar + n.getFullYear() + '/' + pad(n.getMonth() + 1) + '/' + pad(n.getDate());
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(res.status);
-        const data = await res.json();
-        dag = (data.dagar || [])[0] || null;
-        if (dag) { try { localStorage.setItem(DAGAR_NYCKEL, JSON.stringify({ datum: nyckel, dag })); } catch (e) { /* ignorera */ } }
-      } catch (e) {
-        $('namnsdag').textContent = '–';
-        return;
-      }
+    if (sparat[nyckel]) return sparat[nyckel];
+    const url = window.HALL_CONFIG.api.dagar + d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate());
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    const dag = (data.dagar || [])[0] || null;
+    if (dag) {
+      // Bara i dag och framåt sparas
+      const kvar = {};
+      const idag = datumNyckel(new Date());
+      Object.keys(sparat).forEach((k) => { if (k >= idag) kvar[k] = sparat[k]; });
+      kvar[nyckel] = dag;
+      try { localStorage.setItem(DAGAR_NYCKEL, JSON.stringify({ dagar: kvar })); } catch (e) { /* ignorera */ }
     }
-    const namn = dag && Array.isArray(dag.namnsdag) ? dag.namnsdag : [];
-    $('namnsdag').textContent = namn.length ? namn.join(', ') : '–';
-    $('namnsdag').classList.toggle('manga', namn.join(', ').length > 10);
+    return dag;
+  }
+  function namnFor(dag) { return dag && Array.isArray(dag.namnsdag) ? dag.namnsdag.join(', ') : ''; }
+
+  async function hamtaNamnsdag(nu) {
+    const n = nu || new Date();
+    let dag = null;
+    try {
+      dag = await hamtaDag(n);
+    } catch (e) {
+      $('namnsdag-etikett').textContent = 'Namnsdag';
+      $('namnsdag').textContent = '–';
+      $('helgdag').textContent = '';
+      return;
+    }
     const helg = dag && (dag.helgdag || dag.flaggdag);
-    $('helgdag').textContent = helg ? String(helg).toLowerCase() : '';
+    $('helgdag').textContent = helg ? String(helg) : '';
+
+    // Dagar utan namn (t.ex. juldagen) visar morgondagens i stället för ett streck
+    let namn = namnFor(dag), etikett = 'Namnsdag';
+    if (!namn) {
+      try {
+        namn = namnFor(await hamtaDag(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1)));
+        if (namn) etikett = 'Namnsdag i morgon';
+      } catch (e) { /* visar streck, nytt försök nästa timme */ }
+    }
+    $('namnsdag-etikett').textContent = etikett;
+    $('namnsdag').textContent = namn || '–';
   }
 
   // ---------- Sol och dagsljus ----------

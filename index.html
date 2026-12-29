@@ -47,20 +47,18 @@
     <div class="klockgrupp">
       <div id="klocka" class="klocka" aria-live="off">--:--</div>
       <div class="datum">
-        <div id="veckodag" class="veckodag"></div>
-        <div id="datum" class="datumtext"></div>
+        <div class="datumrad"><span id="veckodag" class="veckodag"></span> <span id="datum" class="datumtext"></span></div>
+        <div class="datumrad2"><span id="helgdag" class="helgdag"></span><span id="vecka"></span></div>
+        <div class="datumrad2"><span id="namnsdag-etikett">Namnsdag</span> <b id="namnsdag">–</b></div>
       </div>
     </div>
     <div class="topp-hoger">
       <div class="fakta">
-        <small>Namnsdag</small>
-        <b id="namnsdag">–</b>
-        <span id="helgdag" class="liten"></span>
-      </div>
-      <div class="fakta">
-        <small>Sol upp · ned</small>
-        <b id="sol">–</b>
-        <span id="vecka" class="liten"></span>
+        <div class="solrad">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+          <b id="sol">–</b>
+        </div>
+        <span class="soltext">Sol upp och ned</span>
       </div>
       <button id="knapp-inst" class="ikonknapp" type="button" aria-label="Inställningar">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -110,6 +108,7 @@
           <div id="vader-detalj2" class="detalj"></div>
         </div>
       </div>
+      <div id="vader-timmar" class="vader-timmar"></div>
       <ol id="prognos" class="prognos" aria-label="Prognos fem dagar"></ol>
       <p id="vader-status" class="status" role="status"></p>
       <button id="vader-oppna" class="tackare" type="button" aria-label="Öppna vädervyn med timmar, regnradar och klädtips"></button>
@@ -118,7 +117,8 @@
     <section id="sl" class="panel sl" aria-label="Avgångar">
       <div id="sl-lista" class="sl-lista"></div>
       <div id="sl-storning" class="sl-storning" role="status" hidden>
-        <b>Störning</b>
+        <i class="storning-prick" aria-hidden="true"></i>
+        <b id="sl-storning-linjer">Störning:</b>
         <span id="sl-storning-text" class="sl-storning-text"></span>
         <small id="sl-storning-till"></small>
         <small id="sl-storning-antal" class="antal"></small>
@@ -130,33 +130,37 @@
   <!-- NEDRE RADEN: flyg och dagsljus -->
   <footer class="botten">
     <section id="flyg" class="flyg" aria-label="Luftrummet ovanför">
-      <div class="flyg-huvud">
-        <small>Luftrummet ovanför</small>
-        <span id="flyg-antal" class="liten"></span>
-      </div>
-      <div class="flyg-kropp">
-        <div id="minikarta" class="minikarta" aria-hidden="true"></div>
+      <div id="minikarta" class="minikarta" aria-hidden="true"></div>
+      <div class="flyg-text">
         <div id="flyg-info" class="flyg-info">
           <div class="flyg-etikett">Söker plan…</div>
         </div>
+        <span id="flyg-antal" class="liten"></span>
       </div>
       <button id="flyg-oppna" class="tackare" type="button" aria-label="Öppna flygvyn i helskärm"></button>
     </section>
 
     <section id="dagsljus" class="dagsljus" aria-label="Dagsljus">
-      <small>Dagsljus</small>
-      <div class="dagsljus-rad"><b id="dagsljus-langd" class="mellantal">–</b><span id="dagsljus-andring" class="fet"></span></div>
-      <svg id="dagsljus-kurva" class="kurva" viewBox="0 0 200 58" preserveAspectRatio="none" aria-hidden="true">
-        <line x1="0" y1="57" x2="200" y2="57" class="kurva-bas"/>
-        <polyline id="dagsljus-linje" class="kurva-linje" points=""/>
-        <circle id="dagsljus-prick" class="kurva-prick" cx="0" cy="0" r="4"/>
-      </svg>
-      <span id="dagsljus-vander" class="liten"></span>
-      <button id="el-rad" class="el-rad" type="button" hidden>
-        <small>Elpris</small><b><span id="el-nu">–</span><em>öre</em></b>
-        <span class="el-info"><span id="el-niva" class="el-niva"></span> <span id="el-tips"></span></span>
-      </button>
+      <div class="ruta-rubrik"><b>Dagsljus</b><span id="dagsljus-andring" class="liten"></span></div>
+      <b id="dagsljus-langd" class="mellantal">–</b>
+      <div class="kurvruta">
+        <svg id="dagsljus-kurva" class="kurva" viewBox="0 0 200 58" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="57" x2="200" y2="57" class="kurva-bas"/>
+          <polyline id="dagsljus-linje" class="kurva-linje" points=""/>
+          <circle id="dagsljus-prick" class="kurva-prick" cx="0" cy="0" r="4"/>
+        </svg>
+        <div class="kurva-manader" aria-hidden="true"><span>jan</span><span>jun</span><span>dec</span></div>
+      </div>
+      <span id="dagsljus-vander" class="ruta-fot"></span>
     </section>
+
+    <!-- ELPRIS: syns bara när priset finns -->
+    <button id="el-rad" class="el-rad" type="button" hidden>
+      <span class="ruta-rubrik"><span class="el-rubrik"><b>Elpris</b><span id="el-niva" class="el-niva"></span></span>
+        <span class="el-pris"><b id="el-nu" class="mellantal">–</b><em>öre</em></span></span>
+      <span id="el-staplar" class="el-staplar" aria-hidden="true"></span>
+      <span id="el-tips" class="ruta-fot el-tips"></span>
+    </button>
   </footer>
 </div>
 

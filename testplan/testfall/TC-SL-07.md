@@ -19,8 +19,8 @@
 
 | # | Gör så här | Förväntat resultat |
 |---|---|---|
-| 1 | Titta på avgångarna | Avgångar på den störda linjen har markeringen STÖRNING |
-| 2 | Titta längst ner i SL-panelen | Störningens rubrik visas, med "till ca" och klockslag om SL angett ett slut |
+| 1 | Titta på avgångarna | Avgångar på den störda linjen har en prick i accentfärg |
+| 2 | Titta längst ner i SL-panelen | Berörda linjer och störningens rubrik visas, med "till ca" och klockslag om SL angett ett slut |
 | 3 | Kontrollera vad som inte visas | Hissar, rulltrappor och störningar på andra linjer syns inte |
 
 ## Resultat

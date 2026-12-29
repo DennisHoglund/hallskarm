@@ -88,6 +88,57 @@ window.HallVader = (function () {
     };
   }
 
+  // "duggregn från 03" om det väntas nederbörd inom tolv timmar
+  function nastaRegn(tim) {
+    const t = (tim || []).slice(1, 13).find((x) => x.mm >= 0.2);
+    if (!t) return '';
+    return (t.kod >= 51 && KODER[t.kod] ? KODER[t.kod].toLowerCase() : 'nederbörd') + ' från ' + String(t.tid.getHours()).padStart(2, '0');
+  }
+
+  // ---------- Kurvan för de närmaste tolv timmarna ----------
+  // Ritas i verkliga pixlar så att texten alltid är lika stor. Göms när panelen är för låg.
+  const MINHOJD_REM = 4.2;
+  function ritaTimmar() {
+    const el = $('vader-timmar');
+    const tim = senaste ? (senaste.timmar || []).slice(0, 13).filter((t) => t.temp != null) : [];
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const w = el.clientWidth, h = el.clientHeight;
+    if (tim.length < 4 || !w || h < MINHOJD_REM * rem) { el.innerHTML = ''; return; }
+    const fs = 1.15 * rem, bas = h - fs * 1.35, topp = fs * 1.35;
+    const kant = fs * 0.6;
+    const x = (i) => kant + i * (w - 2 * kant) / (tim.length - 1);
+    const temp = tim.map((t) => t.temp);
+    const lo = Math.min.apply(null, temp), hi = Math.max.apply(null, temp);
+    const spann = Math.max(hi - lo, 3);
+    const botten = bas - Math.max(fs * 0.9, (bas - topp) * 0.35);
+    const y = (t) => botten - (t - lo) / spann * (botten - topp);
+    const maxMm = Math.max(1, Math.max.apply(null, tim.map((t) => t.mm)));
+    const bw = Math.max(4, (w - 2 * kant) / (tim.length - 1) * 0.6);
+    let s = '';
+    tim.forEach((t, i) => {
+      if (t.mm < 0.05) return;
+      const hojd = Math.max(3, t.mm / maxMm * (bas - topp) * 0.45);
+      const vx = Math.max(0, Math.min(w - bw, x(i) - bw / 2));
+      s += `<rect class="t-regn" x="${vx.toFixed(1)}" y="${(bas - hojd).toFixed(1)}" width="${bw.toFixed(1)}" height="${hojd.toFixed(1)}"/>`;
+    });
+    s += `<line class="t-bas" x1="0" x2="${w}" y1="${bas.toFixed(1)}" y2="${bas.toFixed(1)}"/>`;
+    s += `<polyline class="t-linje" points="${tim.map((t, i) => x(i).toFixed(1) + ',' + y(t.temp).toFixed(1)).join(' ')}"/>`;
+    s += `<circle class="t-nu" cx="${x(0).toFixed(1)}" cy="${y(temp[0]).toFixed(1)}" r="${(rem * 0.36).toFixed(1)}"/>`;
+    tim.forEach((t, i) => {
+      if (i % 3) return;
+      const ankare = i === 0 ? 'start' : i === tim.length - 1 ? 'end' : 'middle';
+      const tx = (i === 0 ? 0 : i === tim.length - 1 ? w : x(i)).toFixed(1);
+      s += `<text class="t-grad" text-anchor="${ankare}" x="${tx}" y="${(y(t.temp) - fs * 0.5).toFixed(1)}">${grad(t.temp)}</text>` +
+        `<text class="t-tid" text-anchor="${ankare}" x="${tx}" y="${(h - fs * 0.15).toFixed(1)}">${String(t.tid.getHours()).padStart(2, '0')}</text>`;
+    });
+    el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="font-size:${fs.toFixed(1)}px" role="img" aria-label="Temperatur och nederbörd de närmaste tolv timmarna">${s}</svg>`;
+  }
+  function koppla() {
+    // Panelen ändrar höjd när händelseraden eller musiken visas
+    if ('ResizeObserver' in window) new ResizeObserver(ritaTimmar).observe($('vader-timmar'));
+    else window.addEventListener('resize', ritaTimmar);
+  }
+
   let senaste = null;
   function rita(v) {
     senaste = v;
@@ -96,7 +147,10 @@ window.HallVader = (function () {
     $('vader-text').textContent = beskriv(n.kod);
     const vind = n.vind == null ? '' : vindriktning(n.riktning) + ' ' + Math.round(n.vind) + ' m/s' + (n.byar ? ', byar ' + Math.round(n.byar) : '');
     $('vader-detalj').textContent = ['Känns som ' + grad(n.kanns), vind].filter(Boolean).join(' · ');
-    $('vader-detalj2').textContent = n.nederbord > 0 ? 'Nederbörd ' + tal(n.nederbord) + ' mm just nu' : 'Uppehåll just nu';
+    const regn = n.nederbord > 0 ? null : nastaRegn(v.timmar);
+    $('vader-detalj2').textContent = n.nederbord > 0 ? 'Nederbörd ' + tal(n.nederbord) + ' mm just nu' : 'Uppehåll just nu' + (regn ? ', ' + regn : '');
+    $('vader-detalj2').classList.toggle('viktig', n.nederbord > 0 || !!regn);
+    ritaTimmar();
 
     const alla = v.dagar.flatMap((d) => [d.lag, d.hog]);
     const lo = Math.min(...alla) - 1, hi = Math.max(...alla) + 1, span = Math.max(hi - lo, 1);
@@ -110,5 +164,5 @@ window.HallVader = (function () {
     if (window.HallVaderVy) window.HallVaderVy.uppdatera(v);
   }
 
-  return { hamta, tolka, rita, beskriv, vindriktning, grad, tal, lokal, senast: () => senaste };
+  return { hamta, tolka, rita, koppla, nastaRegn, beskriv, vindriktning, grad, tal, lokal, senast: () => senaste };
 })();

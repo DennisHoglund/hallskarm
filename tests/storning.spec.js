@@ -32,12 +32,13 @@ test.describe('SL-störningar', () => {
     const rad = page.locator('#sl-storning');
     await expect(rad).toBeVisible();
     await expect(page.locator('#sl-storning-text')).toHaveText('Röda linjen: begränsad trafik Gärdet–T-Centralen på grund av signalfel');
+    await expect(page.locator('#sl-storning-linjer')).toHaveText('Linje 13:');
     await expect(page.locator('#sl-storning-till')).toHaveText('till ca 09:30');
     await expect(page.locator('#sl-storning-antal')).toHaveText('');
     // Bara linje 13 får markeringen
     const t13 = page.locator('.avg', { has: page.locator('.linje', { hasText: /^13$/ }) });
-    await expect(t13.first().locator('.storning-tagg')).toHaveText('Störning');
-    await expect(page.locator('.avg', { has: page.locator('.linje', { hasText: /^72$/ }) }).first().locator('.storning-tagg')).toHaveCount(0);
+    await expect(t13.first().locator('.mal .storning-prick')).toHaveAttribute('aria-label', 'Störning');
+    await expect(page.locator('.avg', { has: page.locator('.linje', { hasText: /^72$/ }) }).first().locator('.storning-prick')).toHaveCount(0);
     // Hissar och andra linjer visas inte
     await expect(page.locator('#sl')).not.toContainText('Hiss');
     await expect(page.locator('#sl')).not.toContainText('Tegnérlunden');
@@ -65,7 +66,7 @@ test.describe('SL-störningar', () => {
     await expect(page.locator('.avg').first()).toBeVisible();
     await expect.poll(() => api.anrop.filter((a) => a.typ === 'storningar').length).toBeGreaterThan(1);
     await expect(page.locator('#sl-storning')).toBeHidden();
-    await expect(page.locator('.storning-tagg')).toHaveCount(0);
+    await expect(page.locator('.avg .storning-prick')).toHaveCount(0);
   });
 
   test('om störningstjänsten inte svarar visas avgångarna ändå', { annotation: { type: 'testfall', description: 'TC-SL-09' } }, async ({ page, api }) => {

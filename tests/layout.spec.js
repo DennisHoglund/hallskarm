@@ -16,7 +16,7 @@ const FALL = [
 ];
 
 for (const { namn, tid, annotation } of FALL) {
-  test(`liten skärm (${namn}): sol och namnsdag på en rad och i nivå, inga överlappande avgångar`, { annotation }, async ({ page }) => {
+  test(`liten skärm (${namn}): datum, sol och namnsdag på en rad, inga överlappande avgångar`, { annotation }, async ({ page }) => {
     const api = await mocka(page, { tid });
     await page.route(/sholiday\.faboul\.se/, (route) => route.fulfill({
       headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json',
@@ -30,15 +30,33 @@ for (const { namn, tid, annotation } of FALL) {
     await expect.poll(() => enRad(page.locator('#sol'))).toBe(true);
     await expect.poll(() => enRad(page.locator('#namnsdag'))).toBe(true);
     await expect.poll(() => enRad(page.locator('#datum'))).toBe(true);
-    // Namnsdag och sol står i nivå (rubrikerna på samma höjd), även när bara solen har en extra rad
-    const [namnRubrik, solRubrik] = await Promise.all(
-      ['#namnsdag', '#sol'].map((s) => page.locator('.fakta').filter({ has: page.locator(s) }).locator('small').boundingBox())
-    );
-    expect(Math.abs(namnRubrik.y - solRubrik.y)).toBeLessThanOrEqual(1);
-    // Sista avgången slutar ovanför statusraden
-    const sista = await page.locator('.avg').last().boundingBox();
+    // Datum och sol krockar inte, och ingenting sticker ut i sidled
+    const datum = await page.locator('.datum').boundingBox();
+    const sol = await page.locator('.fakta').boundingBox();
+    expect(datum.x + datum.width).toBeLessThanOrEqual(sol.x);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // Statusen står uppe till höger, i nivå med hållplatsens namn och utan att krocka med det
+    const namn = await page.locator('.hp-gang').boundingBox();
     const status = await page.locator('#sl-status').boundingBox();
-    expect(sista.y + sista.height).toBeLessThanOrEqual(status.y + 1);
+    expect(namn.x + namn.width).toBeLessThanOrEqual(status.x);
+    // Sista avgången slutar ovanför nedre raden
+    const sista = await page.locator('.avg').last().boundingBox();
+    const botten = await page.locator('.botten').boundingBox();
+    expect(sista.y + sista.height).toBeLessThanOrEqual(botten.y + 1);
     await bild(page, `iPad Air 2 med adressfält (${namn})`);
   });
 }
+
+test('stående läge: allt får plats i sidled', { annotation: { type: 'testfall', description: 'TC-LAY-03' } }, async ({ page }) => {
+  await mocka(page);
+  await page.setViewportSize({ width: 834, height: 1112 });
+  await installningar(page, STANDARD_INST);
+  await page.goto('./');
+  await expect(page.locator('.avg').first()).toBeVisible();
+  await expect(page.locator('#el-rad')).toBeVisible();
+  for (const s of ['#knapp-inst', '#el-rad', '.avg .min']) {
+    const b = await page.locator(s).first().boundingBox();
+    expect(b.x + b.width).toBeLessThanOrEqual(834);
+  }
+  await bild(page, 'Stående läge');
+});

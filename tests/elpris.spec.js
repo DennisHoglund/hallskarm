@@ -2,17 +2,22 @@ const { test, expect, bild } = require('./hjalp');
 const { mocka, installningar, STANDARD_INST } = require('./mock');
 
 test.describe('Elpris', () => {
-  test('elpriset visas i dagsljuspanelen med dyrt och billigaste tid', { annotation: { type: 'testfall', description: 'TC-EL-01' } }, async ({ skarm: page, api }) => {
+  test('elpriset visas med staplar, dyrt och billigaste tid', { annotation: { type: 'testfall', description: 'TC-EL-01' } }, async ({ skarm: page, api }) => {
     const rad = page.locator('#el-rad');
     await expect(rad).toBeVisible();
     await expect(page.locator('#el-nu')).toHaveText('169');
     await expect(page.locator('#el-niva')).toHaveText('Dyrt');
     await expect(page.locator('#el-niva')).toHaveClass(/dyrt/);
     await expect(page.locator('#el-tips')).toHaveText('billigast 21–00');
+    // Staplar från den pågående timmen till och med billigaste perioden, som är markerad
+    await expect(page.locator('#el-staplar .el-rader i')).toHaveCount(16);
+    await expect(page.locator('#el-staplar i.nu')).toHaveCount(1);
+    await expect(page.locator('#el-staplar i.billig')).toHaveCount(3);
+    await expect(page.locator('#el-staplar .el-tider span')).toHaveText(['Nu', '12', '18']);
     // Före 13:00 hämtas inte morgondagen
     const url = api.anrop.filter((a) => a.typ === 'elpris').map((a) => a.url);
     expect(url).toEqual(['https://www.elprisetjustnu.se/api/v1/prices/2026/11-08_SE3.json']);
-    await bild(page, 'Elpris i dagsljuspanelen');
+    await bild(page, 'Elpris på startskärmen');
   });
 
   test('tryck visar dygnets priser, i morgon och billigaste perioden', { annotation: { type: 'testfall', description: 'TC-EL-02' } }, async ({ page }) => {

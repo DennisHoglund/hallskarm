@@ -5,8 +5,8 @@ Automatiserade testfall körs av Playwright vid varje commit och är kopplade vi
 
 | | |
 |---|---|
-| **Testfall** | 62 |
-| **Automatiserade** | 58 (körs på iPad/WebKit och Chromium i iPad Airs skärmstorlek) |
+| **Testfall** | 69 |
+| **Automatiserade** | 65 (körs på iPad/WebKit och Chromium i iPad Airs skärmstorlek) |
 | **Manuella** | 4 (kräver riktig iPad och riktig data) |
 | **Senaste testrapport** | [dennishoglund.github.io/hallskarm/rapport/](https://dennishoglund.github.io/hallskarm/rapport/) |
 | **Krav** | [SPEC.md](../SPEC.md) |
@@ -20,6 +20,7 @@ Automatiserade testfall körs av Playwright vid varje commit och är kopplade vi
 | [TC-TID-01](testfall/TC-TID-01.md) | [Klocka, datum, vecka och namnsdag visas](testfall/TC-TID-01.md) | Hög | 🤖 |
 | [TC-TID-02](testfall/TC-TID-02.md) | [Dagsljuset visar längd, ändring och dagar till vändningen](testfall/TC-TID-02.md) | Medel | 🤖 |
 | [TC-TID-03](testfall/TC-TID-03.md) | [Namnsdagen visar streck om tjänsten inte svarar](testfall/TC-TID-03.md) | Låg | 🤖 |
+| [TC-TID-04](testfall/TC-TID-04.md) | [En dag utan namnsdag visar helgdagen och morgondagens namn](testfall/TC-TID-04.md) | Låg | 🤖 |
 
 ## Väder
 
@@ -30,12 +31,13 @@ Automatiserade testfall körs av Playwright vid varje commit och är kopplade vi
 | [TC-VAD-03](testfall/TC-VAD-03.md) | [Vädervyn visar klädtips, 24 timmar och regnradar](testfall/TC-VAD-03.md) | Medel | 🤖 |
 | [TC-VAD-04](testfall/TC-VAD-04.md) | [På kvällen föreslås reflex när det är mörkt](testfall/TC-VAD-04.md) | Låg | 🤖 |
 | [TC-VAD-05](testfall/TC-VAD-05.md) | [Om regnradarn inte svarar fungerar resten av vyn](testfall/TC-VAD-05.md) | Medel | 🤖 |
+| [TC-VAD-06](testfall/TC-VAD-06.md) | [Kurvan visar tolv timmar och när nederbörden väntas](testfall/TC-VAD-06.md) | Medel | 🤖 |
 
 ## SL-avgångar
 
 | ID | Testfall | Prio | Typ |
 |---|---|---|---|
-| [TC-SL-01](testfall/TC-SL-01.md) | [Avgångar visas i tidsordning och den som går nu markeras](testfall/TC-SL-01.md) | Hög | 🤖 |
+| [TC-SL-01](testfall/TC-SL-01.md) | [En rad per linje och riktning med första turen man hinner till](testfall/TC-SL-01.md) | Hög | 🤖 |
 | [TC-SL-02](testfall/TC-SL-02.md) | [Lägg till hållplats genom att söka](testfall/TC-SL-02.md) | Hög | 🤖 |
 | [TC-SL-03](testfall/TC-SL-03.md) | [Välj bort buss så visas bara tunnelbana](testfall/TC-SL-03.md) | Medel | 🤖 |
 | [TC-SL-04](testfall/TC-SL-04.md) | [Flera hållplatser visas var för sig](testfall/TC-SL-04.md) | Medel | 🤖 |
@@ -44,6 +46,8 @@ Automatiserade testfall körs av Playwright vid varje commit och är kopplade vi
 | [TC-SL-07](testfall/TC-SL-07.md) | [Störning på en linje markeras i avgångarna](testfall/TC-SL-07.md) | Medel | 🤖 |
 | [TC-SL-08](testfall/TC-SL-08.md) | [Flera störningar visas en i taget](testfall/TC-SL-08.md) | Låg | 🤖 |
 | [TC-SL-09](testfall/TC-SL-09.md) | [Avgångarna visas om störningstjänsten inte svarar](testfall/TC-SL-09.md) | Medel | 🤖 |
+| [TC-SL-10](testfall/TC-SL-10.md) | [Gångtiden väljs per hållplats och styr vilka turer man hinner till](testfall/TC-SL-10.md) | Medel | 🤖 |
+| [TC-SL-11](testfall/TC-SL-11.md) | [En inställd tur visas överstruken före nästa](testfall/TC-SL-11.md) | Medel | 🤖 |
 
 ## SMHI-varningar
 
@@ -65,7 +69,7 @@ Automatiserade testfall körs av Playwright vid varje commit och är kopplade vi
 
 | ID | Testfall | Prio | Typ |
 |---|---|---|---|
-| [TC-EL-01](testfall/TC-EL-01.md) | [Elpriset visas i dagsljuspanelen](testfall/TC-EL-01.md) | Medel | 🤖 |
+| [TC-EL-01](testfall/TC-EL-01.md) | [Elpriset visas med staplar på startskärmen](testfall/TC-EL-01.md) | Medel | 🤖 |
 | [TC-EL-02](testfall/TC-EL-02.md) | [Elprisvyn visar dygnets priser](testfall/TC-EL-02.md) | Medel | 🤖 |
 | [TC-EL-03](testfall/TC-EL-03.md) | [Elområdet följer platsen och kan väljas](testfall/TC-EL-03.md) | Låg | 🤖 |
 | [TC-EL-04](testfall/TC-EL-04.md) | [Utan elpris fungerar resten](testfall/TC-EL-04.md) | Medel | 🤖 |
@@ -111,8 +115,9 @@ Automatiserade testfall körs av Playwright vid varje commit och är kopplade vi
 
 | ID | Testfall | Prio | Typ |
 |---|---|---|---|
-| [TC-LAY-01](testfall/TC-LAY-01.md) | [Liten skärm (dag): sol och namnsdag på en rad och i nivå, inga överlappande avgångar](testfall/TC-LAY-01.md) | Hög | 🤖 |
-| [TC-LAY-02](testfall/TC-LAY-02.md) | [Liten skärm (natt): sol och namnsdag på en rad och i nivå, inga överlappande avgångar](testfall/TC-LAY-02.md) | Hög | 🤖 |
+| [TC-LAY-01](testfall/TC-LAY-01.md) | [Liten skärm (dag): datum, sol och namnsdag på en rad, inga överlappande avgångar](testfall/TC-LAY-01.md) | Hög | 🤖 |
+| [TC-LAY-02](testfall/TC-LAY-02.md) | [Liten skärm (natt): datum, sol och namnsdag på en rad, inga överlappande avgångar](testfall/TC-LAY-02.md) | Hög | 🤖 |
+| [TC-LAY-03](testfall/TC-LAY-03.md) | [Stående läge: allt får plats i sidled](testfall/TC-LAY-03.md) | Medel | 🤖 |
 
 ## Tema
 

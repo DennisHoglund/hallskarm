@@ -16,9 +16,10 @@ av andra (t.ex. Dennis son på Gärdet) med egna hållplatser och egen plats –
   - **Dag – Papper:** `#F2EFE8` bakgrund, svart bläck `#16150F`, accent `#C2410C`, kraftiga linjer.
   - **Natt – Avgångstavla:** `#0E0F0C` bakgrund, bärnsten `#FFB000`, siffror i JetBrains Mono.
 - Tema **Auto** byter efter dagens sol upp/ned (från vädret), annars Dag eller Natt fast.
-- Layout: övre rad (klocka, datum, namnsdag, sol, vecka, kugghjul) · mitten (väder | SL) · nedre rad (flyg | dagsljus).
+- Layout: övre rad (klocka, datum, helgdag, vecka, namnsdag, sol, kugghjul) · mitten (väder | SL) · nedre rad (flyg | dagsljus | elpris).
+  Texten ska gå att läsa i förbifarten: avgångarna är störst, sekundär info är grå, luft läggs inte mellan destination och minuter.
 - Storlekar i `rem` som skalar med skärmen. Stående läge staplar väder ovanför SL.
-- Sol upp/ned, namnsdag och datum bryts aldrig på två rader (flera namn ger mindre text). Namnsdag och sol står i nivå (toppjusterade).
+- Sol upp/ned, namnsdag och datum bryts aldrig på två rader.
   SL visar bara så många hela rader som får plats – viktigt på iPad Air 2 i Safari med adressfält (1024×690).
 - Målenhet: iPad Air 2 med iPadOS 15 (Safari 15). Ingen syntax eller CSS som kräver nyare Safari.
 - Inga emojis, inga gradienter, tryckytor ≥ 44 px.
@@ -27,7 +28,7 @@ av andra (t.ex. Dennis son på Gärdet) med egna hållplatser och egen plats –
 | Del | Källa | Uppdatering |
 |---|---|---|
 | Klocka, datum, ISO-vecka | Enheten | varje sekund |
-| Namnsdag, helgdag | Svenska Dagar (`sholiday.faboul.se`) | varje timme, cache per dag |
+| Namnsdag, helgdag | Svenska Dagar (`sholiday.faboul.se`) | varje timme, cache per dag. Dagar utan namn (t.ex. juldagen) visar morgondagens: "Namnsdag i morgon" |
 | Väder nu + 5 dagar + 24 timmar, sol, dagslängd | Open-Meteo | var 15:e minut |
 | Regnradar (senaste 2 h) | RainViewer `weather-maps.json` + rutor | när vädervyn öppnas, högst var 10:e minut |
 | SL-avgångar | SL Transport-API (Trafiklab, ingen nyckel) | var 30:e sekund, nedräkning var 15:e |
@@ -43,7 +44,7 @@ av andra (t.ex. Dennis son på Gärdet) med egna hållplatser och egen plats –
 ### 4.1 Inställningar (kugghjulet)
 - **Hemmets läge:** sök ort/område (Open-Meteo geokodning), min position (avrundad till ~100 m) eller första valda hållplatsen.
 - **Hållplatser:** upp till tre. Sök i SL:s hållplatslista (hämtas en gång, sparas en vecka). Sökningen tål att å/ä/ö saknas.
-  Per hållplats väljs trafikslag: Tunnelbana, Buss, Pendeltåg, Spårväg, Båt.
+  Per hållplats väljs trafikslag: Tunnelbana, Buss, Pendeltåg, Spårväg, Båt, och **tid att gå dit** (standard 3 min, eller "Räkna inte med").
 - **Tema:** Auto / Dag / Natt. **Flyg:** radie 10/25/50 km och adress till proxyn (om den inte står i `config.js`).
 - Allt sparas i `localStorage` (`hall-installningar`) på enheten. Första start öppnar inställningarna.
 - Platssöket förstår koordinater inklistrade från en karta: "59.755, 18.590", "59,75526° N, 18,59035° Ö" (Apple Kartor)
@@ -54,7 +55,7 @@ av andra (t.ex. Dennis son på Gärdet) med egna hållplatser och egen plats –
 ### 4.2 Flyg
 - Plan på marken och utanför radien filtreras bort.
 - Valt plan: det som passerar närmast (< 2,5 km) inom 5 min räknat på kurs och fart, annars det närmaste.
-- Nedre raden: minikarta (Leaflet, Esris gråa baskartor utan etiketter) + valt plan med rutt, typ, höjd, avstånd.
+- Nedre raden: minikarta (Leaflet, Esris gråa baskartor utan etiketter) + valt plan med rutt (störst), anrop, typ, höjd, avstånd.
   Minikartan zoomar så att det valda planet alltid syns (minst 5 km, högst vald radie).
 - Tryck på minikartan → helskärm med **Karta** (etiketter, spår) eller **Radar** (ringar, svep, fartvektor 1 min, historikprickar).
   Räckvidd 5/10/25/50 km. Vald vy sparas. Stängs efter 3 min utan tryck.
@@ -64,13 +65,16 @@ av andra (t.ex. Dennis son på Gärdet) med egna hållplatser och egen plats –
 - **Ikoner per kategori** (ADS-B `category`): A7 helikopter (även kända helikoptertyper som EC35, H135, AS50 när kategori saknas),
   A5 tungt plan (större), A1 litet propellerplan, B1 segelflyg, B2 ballong, B6 drönare, övriga jetplan. Samma ikoner på kartorna
   och radarn. Plan vrids efter kursen; helikopter, ballong och drönare står upprätt. Valt plan har ring och accentfärg.
-  Faktaraden visar kategorin, t.ex. "EC35 · Helikopter". Panelens anrop och listrader har en liten ikon för typen.
+  Faktaraden visar kategorin, t.ex. "Helikopter · 400 m". Panelens anrop och listrader har en liten ikon för typen.
 - **Teckenförklaring:** i-knappen i flygvyn öppnar en ruta med alla ikoner, ringen, spåret och höjdfärgerna. Stängs med ett tryck.
 - **Dagens statistik:** unika plan (hex) inom radien sedan midnatt, närmaste passagen och högsta planet. Rubrikraden visar
   "4 plan inom 25 km · 143 i dag"; flygvyn har rutan I DAG. Sparas i `hall-flygdag` (högst varje minut) och nollställs vid midnatt.
 - I nattläge färgas planen efter höjd: < 2 km orange, 2–7 km ljus, > 7 km blå.
 
-### 4.3 Vädervyn
+### 4.3 Vädret på startskärmen och vädervyn
+- **Startskärmen:** kurva för de närmaste tolv timmarna med temperatur var tredje timme och staplar för nederbörd, ovanför
+  femdagarsprognosen. Kurvan tar den höjd som blir över och göms när panelen är för låg (`ResizeObserver`).
+  Raden "Uppehåll just nu, duggregn från 03" räknas fram ur timprognosen (första timmen med ≥ 0,2 mm inom 12 h).
 - Tryck på väderpanelen → helskärm. Stängs med krysset eller efter 3 min utan tryck.
 - **Klädtips:** utgår från lägsta "känns som" de närmaste 4 timmarna: < −10° varm jacka, mössa, vantar, halsduk ·
   < 0° mössa, vantar · < 6° jacka, mössa · < 12° jacka · < 18° tunn jacka · annars t-shirt.
@@ -97,20 +101,26 @@ av andra (t.ex. Dennis son på Gärdet) med egna hållplatser och egen plats –
 - Raden blinkar kort första gången det blir "Troligt nu". Kp-prognos äldre än 6 h används inte. NOAA nere → ingen rad.
 - NOAA bytte JSON-format 2026 (från rubrikrad + tabell till objekt) – appen läser båda.
 
-### 4.6 SL-störningar
+### 4.6 SL-avgångar och störningar
+- **En rad per linje och riktning**, högst fem rader (tre per hållplats vid två hållplatser, två vid tre). Stort: första turen
+  man hinner till med vald gångtid. Grått före: närmast tidigare tur, som man inte hinner till eller som är inställd (överstruken).
+  Litet: läge/spår, trafikslag när det inte är buss och "sedan 18 min" för turen efter.
+- Raderna sorteras efter turen man hinner till. Linjer som bara har turer man missar tonas ned och läggs sist.
 - Hämtas för valda trafikslag och filtreras på linjerna i avgångarna och hållplatsernas namn. Hissar och rulltrappor visas inte.
-- Avgångar på en störd linje får markeringen STÖRNING. Längst ner i SL-panelen står rubriken och "till ca hh:mm" om slutet är inom 24 h.
+- Avgångar på en störd linje får en prick i accentfärg. Längst ner i SL-panelen står "Linje 2 och 6:" (bara egna linjer), rubriken och "till ca hh:mm" om slutet är inom 24 h.
 - Flera störningar visas en i taget (viktigast först), byter var 8:e sekund, med 1/2.
 - Om störningstjänsten inte svarar visas avgångarna som vanligt.
 
 ### 4.7 Elpris
-- Rad längst ner i dagsljuspanelen: "ELPRIS 169 öre · Dyrt · billigast 21–00". Pris = spotpris × 1,25 (moms), utan påslag och nätavgift.
+- Egen ruta till höger om dagsljuset: pris nu, omdöme, staplar och "Billigast 21–00". Pris = spotpris × 1,25 (moms), utan påslag och nätavgift.
+- Staplarna visar minst 13 timmar från den pågående och alltid billigaste perioden (i accentfärg). Saknas morgondagens priser
+  fylls det på med timmar som passerat (tonade).
 - "Dyrt" när priset är ≥ 30 % och ≥ 15 öre över dagens snitt, "Billigt" när ≤ 70 % och ≥ 15 öre under, annars inget omdöme.
 - Billigast = billigaste tre hela timmarna i rad från den pågående timmen och 24 h framåt (med morgondagen när den finns).
 - Tryck öppnar elprisvyn: pris nu, omdöme, billigaste perioden, snitt/lägst/högst och staplar per timme för i dag och i morgon.
   Stängs med krysset eller efter 3 min.
 - Elområde räknas ut från platsens latitud (≥ 65,3 SE1, ≥ 61 SE2, ≥ 56,95 SE3, annars SE4) och kan väljas i inställningarna.
-- Om tjänsten inte svarar visas ingen rad. Morgondagen hämtas från 13:00 (404 innan dess).
+- Om tjänsten inte svarar visas ingen ruta. Morgondagen hämtas från 13:00 (404 innan dess).
 
 ### 4.8 Spotify (Spelas nu)
 - Rad under klockan, bara när musik spelar på kontot: "SPELAS NU", omslag, titel · artist, enhet, Paus och Nästa,
@@ -128,7 +138,7 @@ av andra (t.ex. Dennis son på Gärdet) med egna hållplatser och egen plats –
   ligger kvar vilande (inget visas och inget anropas utan inloggning) och fungerar på nyare iOS, t.ex. iPhone.
 
 ### 4.9 Robusthet
-- Statusrad under väder och SL: "Uppdaterad hh:mm" eller "Kunde inte uppdatera – visar data från hh:mm".
+- "Uppdaterad hh:mm" uppe till höger i väder- och SL-panelen, eller "Kunde inte uppdatera – visar data från hh:mm" på egen rad längst ner.
 - Gammal data tonas ned (väder > 1 h, SL > 3 min, flyg > 1 min).
 - Hämtning pausas när sidan inte syns. Skärmlås (Wake Lock) när det stöds.
 - Sidan laddas om 03:30 varje natt.
@@ -136,10 +146,10 @@ av andra (t.ex. Dennis son på Gärdet) med egna hållplatser och egen plats –
 ## 5. Lagring
 | Nyckel | Innehåll |
 |---|---|
-| `hall-installningar` | plats, hållplatser, tema, flygradie, proxy, avisering, elområde |
+| `hall-installningar` | plats, hållplatser (med trafikslag och gångtid), tema, flygradie, proxy, avisering, elområde |
 | `hall-flygdag` | dagens flygstatistik (datum, unika plan, närmast, högst) |
 | `hall-sl-sites` | SL:s hållplatslista (id, namn, lat, lon), max en vecka |
-| `hall-dagar` | dagens namnsdag |
+| `hall-dagar` | dagens (och vid behov morgondagens) namnsdag |
 | `hall-flygvy` | karta eller radar |
 | `hall-spotify` | Spotify: Client ID, åtkomst- och förnyelsenyckel (bara på enheten) |
 

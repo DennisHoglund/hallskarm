@@ -1,6 +1,6 @@
 // Startar Hallskärmen: timers, tema efter solen, statusrader, skärmlås och service worker.
 (function () {
-  const VERSION = 'v21';
+  const VERSION = 'v22';
   // Felsökningsläge: ?utan=elpris,flyg … stänger av delar vid start (för att ringa in krascher på äldre iPad)
   const UTAN = new Set(((new URLSearchParams(location.search).get('utan')) || '').split(',').map((x) => x.trim()).filter(Boolean));
   const med = (del) => !UTAN.has(del) && !UTAN.has('allt');
@@ -226,6 +226,7 @@
     $('version').textContent = 'Version ' + VERSION;
     window.HallInst.koppla();
     window.HallFlyg.koppla();
+    window.HallVader.koppla();
     window.HallVaderVy.koppla();
     $('sl-lista').addEventListener('click', (e) => { if (e.target.closest('#sl-valj')) window.HallInst.oppna(); });
 

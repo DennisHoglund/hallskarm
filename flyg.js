@@ -280,7 +280,6 @@ window.HallFlyg = (function () {
   function bolagText(a) { const r = rutter.get(a.anrop); return (r && r.bolag) || BOLAG[a.anrop.slice(0, 3)] || ''; }
   function kmText(km) { return (km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)) + ' km'; }
   function omText(s) { return s < 60 ? 'om ' + Math.max(5, Math.round(s / 5) * 5) + ' s' : 'om ' + Math.round(s / 60) + ' min'; }
-  function ruttText(a) { const r = rutter.get(a.anrop); return r ? (r.fran || r.franKod) + ' → ' + (r.till || r.tillKod) : ''; }
   function rubrikText(a) { return a.ovanforOm == null ? 'Närmast just nu' : a.ovanforOm < 20 ? 'Rakt ovanför nu' : 'Rakt ovanför ' + omText(a.ovanforOm); }
   function farg(a) { return a.hojd == null ? '#EDE6D6' : a.hojd < 2000 ? '#FF8A3D' : a.hojd < 7000 ? '#EDE6D6' : '#79B4FF'; }
 
@@ -415,11 +414,12 @@ window.HallFlyg = (function () {
       return;
     }
     const a = vald;
-    const rutt = ruttText(a) || bolagText(a) || typText(a);
+    const r = rutter.get(a.anrop);
+    const rutt = r ? `<span>${esc(r.fran || r.franKod)}</span> <span>→ ${esc(r.till || r.tillKod)}</span>` : `<span>${esc(bolagText(a) || typText(a))}</span>`;
     el.innerHTML = `<div class="flyg-etikett">${esc(rubrikText(a))}</div>` +
-      `<div class="flyg-anrop">${esc(a.anrop)}</div>` +
-      `<div class="flyg-rutt">${esc(rutt)}</div>` +
-      `<div class="flyg-fakta">${esc([a.typ, kategoriNamn(a), hojdText(a), kmText(a.km)].filter(Boolean).join(' · '))}</div>`;
+      `<div class="flyg-rutt">${rutt}</div>` +
+      `<div class="flyg-detaljer"><div class="flyg-rad"><b class="flyg-anrop">${esc(a.anrop)}</b> <span>${esc(typText(a) || a.typ)}</span></div>` +
+      `<div class="flyg-fakta">${esc([kategoriNamn(a), hojdText(a), kmText(a.km)].filter(Boolean).join(' · '))}</div></div>`;
   }
 
   function dagHtml() {

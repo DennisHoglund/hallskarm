@@ -52,7 +52,7 @@ Workern släpper bara igenom adsb.lol, adsb.fi, airplanes.live och adsbdb och ca
 | `sl.js` | SL Transport-API och störningar |
 | `handelser.js` | Händelseraden under klockan |
 | `varningar.js` | SMHI-varningar för hemmets område |
-| `elpris.js` | Elpris: rad i dagsljuspanelen och elprisvy |
+| `elpris.js` | Elpris: ruta med staplar på startskärmen och elprisvy |
 | `spotify.js` | Spotify: inloggning (PKCE), raden Spelas nu och e-bläckssidan |
 | `norrsken.js` | Norrsken: Kp-prognos från NOAA + mörker och moln |
 | `flyg.js` | Flygdata, minikarta, helskärmskarta och radar |
