@@ -117,7 +117,7 @@ Automatiserade testfall körs av Playwright vid varje commit och är kopplade vi
 |---|---|---|---|
 | [TC-LAY-01](testfall/TC-LAY-01.md) | [Liten skärm (dag): datum, sol och namnsdag på en rad, inga överlappande avgångar](testfall/TC-LAY-01.md) | Hög | 🤖 |
 | [TC-LAY-02](testfall/TC-LAY-02.md) | [Liten skärm (natt): datum, sol och namnsdag på en rad, inga överlappande avgångar](testfall/TC-LAY-02.md) | Hög | 🤖 |
-| [TC-LAY-03](testfall/TC-LAY-03.md) | [Stående läge: allt får plats i sidled](testfall/TC-LAY-03.md) | Medel | 🤖 |
+| [TC-LAY-03](testfall/TC-LAY-03.md) | [Inget sticker ut i sidled, inte ens med ett brett reservtypsnitt](testfall/TC-LAY-03.md) | Medel | 🤖 |
 
 ## Tema
 

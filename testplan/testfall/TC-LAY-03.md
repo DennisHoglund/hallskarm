@@ -1,6 +1,6 @@
 [← Testplan](../index.md)
 
-# TC-LAY-03 · Stående läge: allt får plats i sidled
+# TC-LAY-03 · Inget sticker ut i sidled, inte ens med ett brett reservtypsnitt
 
 | | |
 |---|---|
@@ -8,11 +8,11 @@
 | **Prioritet** | Medel |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/layout.spec.js`](../../tests/layout.spec.js#L50) – *stående läge: allt får plats i sidled* |
+| **Playwright** | [`tests/layout.spec.js`](../../tests/layout.spec.js#L50) – *inget sticker ut i sidled, inte ens med ett brett reservtypsnitt* |
 
 ## Förutsättningar
 
-- iPad i stående läge
+- iPad i liggande och stående läge
 
 ## Steg
 

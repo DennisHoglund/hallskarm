@@ -19,7 +19,7 @@ av andra (t.ex. Dennis son på Gärdet) med egna hållplatser och egen plats –
 - Layout: övre rad (klocka, datum, helgdag, vecka, namnsdag, sol, kugghjul) · mitten (väder | SL) · nedre rad (flyg | dagsljus | elpris).
   Texten ska gå att läsa i förbifarten: avgångarna är störst, sekundär info är grå, luft läggs inte mellan destination och minuter.
 - Storlekar i `rem` som skalar med skärmen. Stående läge staplar väder ovanför SL.
-- Sol upp/ned, namnsdag och datum bryts aldrig på två rader.
+- Sol upp/ned, namnsdag och datum bryts aldrig på två rader. Övre raden kortar datumet hellre än att sticka ut om reservtypsnittet är bredare än Archivo.
   SL visar bara så många hela rader som får plats – viktigt på iPad Air 2 i Safari med adressfält (1024×690).
 - Målenhet: iPad Air 2 med iPadOS 15 (Safari 15). Ingen syntax eller CSS som kräver nyare Safari.
 - Inga emojis, inga gradienter, tryckytor ≥ 44 px.

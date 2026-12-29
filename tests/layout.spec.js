@@ -47,16 +47,24 @@ for (const { namn, tid, annotation } of FALL) {
   });
 }
 
-test('stående läge: allt får plats i sidled', { annotation: { type: 'testfall', description: 'TC-LAY-03' } }, async ({ page }) => {
+test('inget sticker ut i sidled, inte ens med ett brett reservtypsnitt', { annotation: { type: 'testfall', description: 'TC-LAY-03' } }, async ({ page }) => {
   await mocka(page);
-  await page.setViewportSize({ width: 834, height: 1112 });
   await installningar(page, STANDARD_INST);
   await page.goto('./');
   await expect(page.locator('.avg').first()).toBeVisible();
   await expect(page.locator('#el-rad')).toBeVisible();
-  for (const s of ['#knapp-inst', '#el-rad', '.avg .min']) {
-    const b = await page.locator(s).first().boundingBox();
-    expect(b.x + b.width).toBeLessThanOrEqual(834);
+  for (const typsnitt of ['', '* { font-family: monospace !important; }']) {
+    if (typsnitt) await page.addStyleTag({ content: typsnitt });
+    for (const [width, height] of [[1112, 834], [1024, 690], [834, 1112]]) {
+      await page.setViewportSize({ width, height });
+      for (const s of ['#knapp-inst', '#el-rad', '.avg .min']) {
+        await expect.poll(async () => {
+          const b = await page.locator(s).first().boundingBox();
+          return Math.round(b.x + b.width);
+        }, { message: `${s} i ${width}×${height} ${typsnitt}` }).toBeLessThanOrEqual(width);
+      }
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+    if (!typsnitt) await bild(page, 'Stående läge');
   }
-  await bild(page, 'Stående läge');
 });

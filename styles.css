@@ -112,6 +112,7 @@ small, .etikett {
   height: 100vh;
   height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   padding: max(2.2rem, env(safe-area-inset-top)) max(2.8rem, env(safe-area-inset-right)) max(2.2rem, env(safe-area-inset-bottom)) max(2.8rem, env(safe-area-inset-left));
 }
@@ -125,7 +126,7 @@ small, .etikett {
   padding-bottom: 1rem;
   border-bottom: var(--kant-tjock);
 }
-.klockgrupp { display: flex; align-items: center; gap: 1.7rem; min-width: 0; }
+.klockgrupp { flex: 0 1 auto; display: flex; align-items: center; gap: 1.7rem; min-width: 0; }
 .klocka {
   flex: none;
   font-family: var(--siffror);
@@ -137,7 +138,7 @@ small, .etikett {
 }
 [data-theme="natt"] .klocka { font-size: 6.4rem; font-weight: 700; line-height: .86; letter-spacing: -.045em; color: var(--accent); }
 .datum { display: flex; flex-direction: column; gap: .1rem; min-width: 0; white-space: nowrap; }
-.datumrad { font-size: 1.95rem; line-height: 1.1; font-weight: 700; font-stretch: 90%; }
+.datumrad { font-size: 1.95rem; line-height: 1.2; font-weight: 700; font-stretch: 90%; overflow: hidden; text-overflow: ellipsis; }
 .veckodag { display: inline-block; }
 .veckodag::first-letter { text-transform: uppercase; }
 .datumrad2 { font-size: 1.3rem; line-height: 1.25; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; }
@@ -318,7 +319,7 @@ small, .etikett {
 /* Rutorna Dagsljus och Elpris har samma upplägg: rubrik, tal, diagram, rad längst ner */
 .dagsljus, .el-rad { flex: none; width: 15rem; padding: 0 0 0 1.6rem; border: 0; border-left: var(--kant-tunn); display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
 .dagsljus { padding-right: 1.6rem; width: 16.2rem; }
-.ruta-rubrik { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: 1.3rem; line-height: 1.2; white-space: nowrap; }
+.ruta-rubrik { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: 1.3rem; line-height: 1.2; white-space: nowrap; overflow: hidden; }
 .ruta-rubrik .liten { font-size: 1.13rem; color: var(--ink2); }
 .ruta-fot { font-size: 1.27rem; line-height: 1.25; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-stretch: 95%; }
 .mellantal { font-family: var(--siffror); font-size: 2.7rem; line-height: 1; font-weight: 700; font-stretch: 88%; letter-spacing: -.03em; }
